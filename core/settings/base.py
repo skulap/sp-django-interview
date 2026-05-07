@@ -105,12 +105,8 @@ MEDIA_URL = "/media/"
 # region DATABASE
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": "django-interview",
-        "USER": "django-interviewer",
-        "PASSWORD": "KE*x%}Nsypc79E",
-        "HOST": "178.253.40.36",
-        "PORT": "5432",
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     },
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
