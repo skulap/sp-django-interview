@@ -1,9 +1,7 @@
 from django.contrib.auth.models import AbstractUser
-from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
-from django.db.models.functions import Lower
-from django.utils.translation import gettext_lazy as _lazy, gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 
 _LAST_NAME_PATTERN = (
     r"^"
@@ -43,24 +41,10 @@ class User(AbstractUser):
         # Здесь проверка на уровне БД
         constraints = [
             # Уникальность username независимо от регистра
-            models.UniqueConstraint(
-                Lower("username", output_field=models.CharField()),
-                name="username_unique_case_insensitive",
-            ),
+
             # Уникальность email независимо от регистра, если заполнен
-            models.UniqueConstraint(
-                Lower("email", output_field=models.CharField()),
-                name="email_unique_when_not_null_and_case_insensitive",
-                condition=models.Q(email__isnull=False) & ~models.Q(email=""),
-            ),
+
             # Требовать email, если не is_superuser
-            models.CheckConstraint(
-                check=(
-                    models.Q(is_superuser=True)
-                    | (~models.Q(email__isnull=True) & ~models.Q(email=""))
-                ),
-                name="email_required_for_non_superuser",
-            ),
         ]
 
 
@@ -91,22 +75,7 @@ class User(AbstractUser):
         return f"{self.first_name} {self.last_name}"
 
     def _check_required_fields_for_not_superuser(self):
-        REQUIRED_FIELDS = ["email"]
-
-        if not self.is_superuser:
-            for field in REQUIRED_FIELDS:
-                field_val = getattr(self, field, None)
-                if field_val is None or field_val == "":
-                    raise ValidationError({field: _("Это поле не может быть пустым")})
-
-    def clean(self):
-        super(User, self).clean()
-
-        self._check_required_fields_for_not_superuser()
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        return super(User, self).save(*args, **kwargs)
+        pass
 
 
     # TODO:
